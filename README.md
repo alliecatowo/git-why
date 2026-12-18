@@ -3,6 +3,9 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node.js >= 22.12](https://img.shields.io/badge/node-%3E%3D22.12-blue.svg)](https://nodejs.org/)
 [![CI](https://github.com/alliecatowo/git-why/actions/workflows/ci.yml/badge.svg)](https://github.com/alliecatowo/git-why/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/alliecatowo/git-why)](https://github.com/alliecatowo/git-why/releases)
+[![npm](https://img.shields.io/npm/v/@alliecatowo/git-why)](https://www.npmjs.com/package/@alliecatowo/git-why)
+[![Homebrew](https://img.shields.io/badge/homebrew-alliecatowo%2Ftap-orange)](https://github.com/alliecatowo/homebrew-tap)
 
 **`git blame` tells you who changed the code. `git why` finds the history
 that explains it.**
