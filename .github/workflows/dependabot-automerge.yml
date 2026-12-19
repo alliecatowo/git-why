@@ -1,9 +1,10 @@
 name: Dependabot auto-merge
 
-# Patch and minor updates are set to auto-merge. GitHub completes the merge only
+# Patch and minor updates of development dependencies and GitHub Actions are set
+# to auto-merge; runtime dependency bumps are left for a human. GitHub completes the merge only
 # when the branch rules are met: one approving review, plus whichever status
 # checks the ruleset marks as required (CI that is not required does not hold it).
-# Major updates are labelled and left for a human.
+# Major and runtime updates are labelled and left for a human.
 #
 # Approval: this job deliberately never approves. The approval comes from the
 # ApprovaBot GitHub App (configured outside this repo) or from a person.
@@ -42,15 +43,20 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Enable auto-merge (patch and minor)
-        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      # Only development dependencies and GitHub Actions are merged on CI alone.
+      # A runtime dependency (the native @zvec/zvec binding) ships to every user,
+      # so a patch/minor bump of it is labelled for a human instead.
+      - name: Enable auto-merge (patch and minor, dev deps and actions only)
+        if: >-
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
+          (steps.metadata.outputs.dependency-type == 'direct:development' || steps.metadata.outputs.package-ecosystem == 'github_actions')
         run: gh pr merge --auto --squash "$PR_URL"
 
-      # An "already exists" error here is expected and harmless: existing labels are
-      # left as they are, and the edit below fails if the label is really missing.
-      - name: Label major updates for manual review
-        if: steps.metadata.outputs.update-type == 'version-update:semver-major'
+      - name: Label runtime and major updates for manual review
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-major' ||
+          (steps.metadata.outputs.dependency-type != 'direct:development' && steps.metadata.outputs.package-ecosystem != 'github_actions')
         run: |
-          gh label create major-update --color D93F0B --description "Major version bump, needs a human" ||
+          gh label create major-update --color D93F0B --description "Runtime or major version bump, needs a human" ||
             echo "Label not created; continuing."
           gh pr edit "$PR_URL" --add-label major-update
