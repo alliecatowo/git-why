@@ -1,13 +1,13 @@
 name: Dependabot auto-merge
 
-# Standard pattern from GitHub's docs ("Automating Dependabot with GitHub Actions").
-# Patch and minor updates are approved and set to auto-merge; GitHub then merges
-# them only once the branch's REQUIRED status checks pass (see the `require-ci`
-# ruleset), so a PR that breaks CI never lands. Major updates are labelled and
-# left for a human. pull_request_target is safe here: this job never checks out
-# or runs code from the PR, it only reads Dependabot's metadata.
+# Patch and minor updates are set to auto-merge; GitHub merges them only once
+# the branch's rulesets pass. This workflow never approves: the review comes
+# from elsewhere (ApprovaBot or a person). It runs on pull_request because
+# pull_request_target is blocked on public repositories. Dependabot's token is
+# read-only by default and is raised by the permissions block below. No PR code
+# is checked out or run.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -28,13 +28,11 @@ jobs:
       # Only development dependencies and GitHub Actions are merged on CI alone.
       # A runtime dependency (the native @zvec/zvec binding) ships to every user,
       # so a patch/minor bump of it is labelled for a human instead.
-      - name: Approve and enable auto-merge (patch and minor, dev deps and actions only)
+      - name: Enable auto-merge (patch and minor, dev deps and actions only)
         if: >-
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
           (steps.metadata.outputs.dependency-type == 'direct:development' || steps.metadata.outputs.package-ecosystem == 'github_actions')
-        run: |
-          gh pr review --approve "$PR_URL" || echo "approval not possible, relying on required checks only"
-          gh pr merge --auto --squash "$PR_URL"
+        run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
