@@ -3,9 +3,10 @@ name: Dependabot auto-merge
 # Patch and minor updates are set to auto-merge; GitHub merges them only once
 # the branch's rulesets pass. This workflow never approves: the review comes
 # from elsewhere (ApprovaBot or a person). It runs on pull_request because
-# pull_request_target is blocked on public repositories. Dependabot's token is
-# read-only by default and is raised by the permissions block below. No PR code
-# is checked out or run.
+# pull_request_target is blocked by default on public repositories. Dependabot's
+# token is read-only by default; the permissions key below raises it (GitHub
+# docs: "Troubleshooting Dependabot on GitHub Actions"). No PR code is checked
+# out or run.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -17,7 +18,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
@@ -45,5 +46,6 @@ jobs:
           gh label create major-update --color D93F0B --description "Runtime or major version bump, needs a human" 2>/dev/null || true
           gh pr edit "$PR_URL" --add-label major-update
         env:
+          GH_REPO: ${{ github.repository }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
