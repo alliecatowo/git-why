@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="site/public/logo.svg" alt="Git Why logo" width="64" height="64" />
+
 # Git Why
+
+**`git blame` tells you who changed the code. `git why` finds the history that explains it.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node.js >= 22.12](https://img.shields.io/badge/node-%3E%3D22.12-blue.svg)](https://nodejs.org/)
@@ -7,12 +13,19 @@
 [![npm](https://img.shields.io/npm/v/@alliecatowo/git-why)](https://www.npmjs.com/package/@alliecatowo/git-why)
 [![Homebrew](https://img.shields.io/badge/homebrew-alliecatowo%2Ftap-orange)](https://github.com/alliecatowo/homebrew-tap)
 
-**`git blame` tells you who changed the code. `git why` finds the history
-that explains it.**
+[Install](#install) · [First run](#first-run) · [Use it with an agent](#use-it-with-an-agent) · [Measured, not claimed](#measured-not-claimed) · [Learn more](#learn-more)
+
+</div>
 
 Local-first semantic + full-text search over Git history. It returns the
 actual commit, its author's real words, and the relevant diff. It retrieves
 evidence; it does not generate an explanation of its own.
+
+<div align="center">
+  <img src="docs/media/demo-poster.webp" alt="Git Why recorded terminal demo" width="760" />
+  <br /><br />
+  <img src="docs/media/card.webp" alt="Git Why — semantic archaeology for Git" width="760" />
+</div>
 
 Real output from `mise run demo`, which rebuilds a small fixture repository
 from `bench/fixtures/demo/build.mjs` and runs these two queries against it.
