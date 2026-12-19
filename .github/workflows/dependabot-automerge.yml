@@ -1,12 +1,18 @@
 name: Dependabot auto-merge
 
-# Patch and minor updates are set to auto-merge; GitHub merges them only once
-# the branch's rulesets pass. This workflow never approves: the review comes
-# from elsewhere (ApprovaBot or a person). It runs on pull_request because
-# pull_request_target is blocked by default on public repositories. Dependabot's
-# token is read-only by default; the permissions key below raises it (GitHub
-# docs: "Troubleshooting Dependabot on GitHub Actions"). No PR code is checked
-# out or run.
+# Patch and minor updates are set to auto-merge. Nothing merges until the
+# branch's rulesets pass, including one approving review. That review comes from
+# outside this workflow: the ApprovaBot GitHub App reviews pull requests,
+# Dependabot's included, and a person can also approve.
+#
+# Why pull_request: with pull_request_target this workflow ended in
+# startup_failure here. Dependabot's token is read-only by default, and GitHub
+# documents that the `permissions` key raises it:
+# https://docs.github.com/en/code-security/dependabot/troubleshooting-dependabot/troubleshooting-dependabot-on-github-actions#changing-github_token-permissions
+# Seen working: alliecatowo/jupyterlite-web-mcp#135, auto-merge enabled by
+# github-actions on a Dependabot PR from a pull_request run.
+# Only runs that Dependabot triggers are handled, so a person's push never arms
+# auto-merge. No PR code is checked out or run.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
